@@ -35,6 +35,10 @@ OpenF1 stint quirks fixed (see align_stints)
     - stints are listed as starting on the in-lap, one lap early; left unfixed
       this leaks the answer (the pit lap would show the NEW tyres)
     - a pit-lane pass splits a stint on the same tyres; these are merged back
+    - a stop with a stationary time but no new stint (e.g. Kuala Lumpur 2026)
+      gets a new tyre set from the out-lap: compound UNKNOWN, tyre age 0,
+      tyre_info_imputed = 1. The pit lap keeps the old tyres; UNKNOWN does not
+      count towards n_dry_compounds_used.
 
 Rows removed
     - lap 1 (standing start, no previous lap)
@@ -244,6 +248,26 @@ def align_stints(st, entries, total):
     return sets, note
 
 
+def impute_missing_sets(sets, stops):
+    """Start a new tyre set on the out-lap after each (driver, pit lap) in `stops`
+    that /stints has no new stint for. What was fitted is unknown, so the set gets
+    compound UNKNOWN and age 0. The pit lap itself keeps the old set."""
+    rows = sets.assign(imputed=False).to_dict("records")
+    n = 0
+    for d, lap in sorted(stops):
+        start = lap + 1
+        for r in rows:
+            if r["driver_number"] == d and r["lap_start"] < start <= r["lap_end"]:
+                rows.append({**r, "lap_start": start, "compound": "UNKNOWN",
+                             "tyre_age_at_start": 0, "imputed": True})
+                r["lap_end"] = start - 1
+                n += 1
+                break
+    out = pd.DataFrame(rows).sort_values(["driver_number", "lap_start"]).reset_index(drop=True)
+    out["set_number"] = out.groupby("driver_number").cumcount() + 1
+    return out, n
+
+
 def to_num(x):
     try:
         return float(x)
@@ -344,10 +368,16 @@ def build_session(sess, f, log):
     pit_note += (f" | {stint_note} | rule: {rule} | stops={len(target)}, "
                  f"pit-lane passes ignored={len(entries - target)}")
 
+    # ---- tyre sets for stationary stops missing from /stints ----------------
+    if sets is not None and stationary is not None:
+        sets, n_imputed = impute_missing_sets(sets, stationary - changes)
+        pit_note += f" | imputed {n_imputed} tyre sets for stops missing from stint data"
+
     # ---- tyre features (state at the start of the lap) ---------------------
     for c in ["stint_number", "compound", "tyre_age", "laps_in_stint",
               "n_dry_compounds_used", "wet_tyres_used"]:
         laps[c] = np.nan
+    laps["tyre_info_imputed"] = 0
     if sets is not None:
         m = (laps[["driver_number", "lap_number"]].reset_index()
              .merge(sets, on="driver_number"))
@@ -357,6 +387,8 @@ def build_session(sess, f, log):
         laps["compound"] = m["compound"]
         laps["laps_in_stint"] = laps["lap_number"] - m["lap_start"]
         laps["tyre_age"] = m["tyre_age_at_start"] + laps["laps_in_stint"]
+        if "imputed" in m:
+            laps["tyre_info_imputed"] = m["imputed"].reindex(laps.index).fillna(False).astype(int)
 
         dry_used, wet_used = {}, {}
         for d, grp in sets.sort_values("set_number").groupby("driver_number"):
@@ -430,6 +462,7 @@ def build_session(sess, f, log):
             # tyres
             "compound", "tyre_age", "stint_number", "laps_in_stint",
             "n_dry_compounds_used", "needs_second_compound", "is_pit_out_lap",
+            "tyre_info_imputed",
             # race situation
             "total_laps", "laps_remaining", "race_progress", "position", "is_leader",
             "gap_to_leader", "gap_ahead", "gap_behind", "lapped",

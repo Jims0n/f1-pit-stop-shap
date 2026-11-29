@@ -1,0 +1,9 @@
+scope,year,races,stationary_rule,tyre_set_rule,both,stationary_only,tyre_set_only,either,agreement_pct
+all_stops,2024,6,172,167,167,5,0,172,97.1
+all_stops,2025,23,703,697,691,12,6,709,97.5
+all_stops,2026,20,752,705,702,50,3,755,93.0
+all_stops,all,49,1627,1569,1560,67,9,1636,95.4
+dataset_rows,2024,6,153,150,150,3,0,153,98.0
+dataset_rows,2025,23,690,685,679,11,6,696,97.6
+dataset_rows,2026,20,738,692,690,48,2,740,93.2
+dataset_rows,all,49,1581,1527,1519,62,8,1589,95.6
