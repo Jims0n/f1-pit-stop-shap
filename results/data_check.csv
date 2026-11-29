@@ -92,3 +92,4 @@ year,race,rows,rows_dropped,pit_laps,under_sc_vsc,rule,no_pit_records,filled_sto
 2026,Austin,1122,44,32,1,stationary,False,1,1,32,0,
 2026,Mexico City,1325,44,49,25,stationary,False,17,7,49,18,
 2026,Interlagos,1394,43,58,0,stationary,False,5,1,58,0,
+2026,Las Vegas,946,42,23,22,stationary,False,0,1,23,0,
