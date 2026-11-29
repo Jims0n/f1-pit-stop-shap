@@ -128,12 +128,21 @@ def fit_v1_models(X_tr, y_tr, X_te, folds, experiment):
         yield name, oof, thr, final, final.predict_proba(X_te)[:, 1]
 
 
-def safety_car_ablation(X_tr, y_tr, X_te, y_te, folds):
+def safety_car_ablation(X_tr, y_tr, X_te, y_te, folds, save=None):
     # Both inputs have already been prepared with the original v1 category handling.
+    # save = (out_dir, train lap ids, test lap ids): also write the ablation predictions.
     features = [feature for feature in FEATURES if feature not in DURING_LAP_FLAGS]
     rows = []
+    if save:
+        out, cv_preds, test_preds = save[0], save[1].copy(), save[2].copy()
     for name, oof, thr, _, p_te in fit_v1_models(X_tr[features], y_tr, X_te[features], folds, ABLATION):
         rows.extend(result_rows(name, y_tr, oof, folds, y_te, p_te, thr))
+        if save:
+            key = "lgbm" if name == "LightGBM" else "logreg"
+            cv_preds[f"p_{key}"], test_preds[f"p_{key}"] = oof, p_te
+    if save:
+        cv_preds.to_csv(out / "predictions_cv_2023_25_ablation.csv", index=False)
+        test_preds.to_csv(out / "predictions_test_2026_ablation.csv", index=False)
     return pd.DataFrame(rows).assign(experiment=ABLATION)
 
 
@@ -152,7 +161,8 @@ def main(data_path, out_dir, *, ablation_only=False):
     comparison_path = out / "metrics_comparison.csv"
     if ablation_only:
         existing = pd.read_csv(comparison_path, dtype=str, keep_default_na=False)
-        ablated = safety_car_ablation(X_tr, y_tr, X_te, y_te, folds)
+        ablated = safety_car_ablation(X_tr, y_tr, X_te, y_te, folds,
+                                      save=(out, train[LAP_ID + [TARGET]], test[LAP_ID + [TARGET]]))
         comparison = pd.concat([existing[existing.experiment.ne(ABLATION)], ablated], ignore_index=True)
         comparison.to_csv(comparison_path, index=False)
         print(ablated[DISPLAY_COLUMNS].round(4).to_string(index=False))
@@ -184,7 +194,8 @@ def main(data_path, out_dir, *, ablation_only=False):
     comparison = pd.concat([
         res.assign(experiment="v1"),
         pd.DataFrame(strict_rows).assign(experiment=strict_experiment.NAME),
-        safety_car_ablation(X_tr, y_tr, X_te, y_te, folds),
+        safety_car_ablation(X_tr, y_tr, X_te, y_te, folds,
+                            save=(out, train[LAP_ID + [TARGET]], test[LAP_ID + [TARGET]])),
     ], ignore_index=True)[["experiment", *res.columns]]
     res.to_csv(out / "metrics.csv", index=False)
     comparison.to_csv(comparison_path, index=False)
