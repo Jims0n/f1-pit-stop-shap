@@ -1,210 +1,214 @@
-#!/usr/bin/env python3
-"""Train and evaluate two classifiers for F1 pit-stop prediction."""
+"""
+CS7052 - F1 pit-stop prediction: first models.
+
+Trains a Logistic Regression baseline and a LightGBM model to predict
+`pit_this_lap`, evaluates them with 5-fold cross-validation grouped by race
+(no race is ever split between training and testing), then tests both on the
+held-out 2026 season.
+
+Run:   python src/train_models.py --data data/laps_dataset.csv --out results
+Needs: pip install pandas scikit-learn lightgbm matplotlib
+"""
 
 import argparse
+import json
 from pathlib import Path
 
+import lightgbm as lgb
 import matplotlib
 
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from lightgbm import LGBMClassifier
-from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import (
-    ConfusionMatrixDisplay,
-    accuracy_score,
-    average_precision_score,
-    f1_score,
-    precision_recall_curve,
-    precision_score,
-    recall_score,
-    roc_auc_score,
-)
+from sklearn.metrics import (accuracy_score, average_precision_score, confusion_matrix, f1_score,
+                             precision_recall_curve, precision_score, recall_score,
+                             roc_auc_score)
 from sklearn.model_selection import GroupKFold
-from sklearn.pipeline import Pipeline, make_pipeline
-from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+if __package__:
+    from . import strict_experiment
+else:
+    import strict_experiment
 
-TARGET = "pit_this_lap"
-LAP_ID = ["race_id", "driver_number", "lap_number"]
-CATEGORICAL = ["circuit", "compound"]
+TARGET, GROUP = "pit_this_lap", "race_id"
+LAP_ID = [GROUP, "driver_number", "lap_number"]
+CATEGORICAL = ["compound"]
 NUMERIC = [
-    "lap_number",
-    "tyre_age",
-    "stint_number",
-    "laps_in_stint",
-    "n_dry_compounds_used",
-    "needs_second_compound",
-    "is_pit_out_lap",
-    "position",
-    "is_leader",
-    "gap_to_leader",
-    "gap_ahead",
-    "lapped",
-    "sc_at_lap_start",
-    "vsc_at_lap_start",
-    "prev_lap_time",
-    "prev_lap_delta",
-    "track_temperature",
-    "air_temperature",
-    "rainfall",
+    # tyres
+    "tyre_age", "laps_in_stint", "stint_number", "n_dry_compounds_used",
+    "needs_second_compound", "is_pit_out_lap",
+    # race situation
+    "laps_remaining", "race_progress", "position", "is_leader",
+    "gap_to_leader", "gap_ahead", "gap_behind", "lapped",
+    # safety car
+    "sc_at_lap_start", "vsc_at_lap_start", "sc_during_lap", "vsc_during_lap",
+    # pace and conditions
+    "prev_lap_delta", "track_temperature", "air_temperature", "rainfall",
 ]
+# Deliberately left out:
+#   race_id, circuit, year, session_key, driver_number -> identity, not strategy
+#   lap_number, total_laps -> already covered by laps_remaining / race_progress
+#   prev_lap_time -> raw lap time mostly says *which track* it is, and 2026 cars
+#                    are a different speed; prev_lap_delta keeps the useful part
 FEATURES = CATEGORICAL + NUMERIC
-N_SPLITS = 5
-THRESHOLD = 0.5
 
 
-def lightgbm_input(features):
-    # LightGBM saves training categories with the booster and aligns them on prediction.
-    return features.astype({column: "category" for column in CATEGORICAL})
-
-
-def classifiers():
-    logistic_features = ColumnTransformer([
-        ("numeric", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), NUMERIC),
-        ("categorical", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+def make_logreg():
+    """Baseline: needs missing values filled and numbers on the same scale."""
+    prep = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL),
+        ("num", Pipeline([("impute", SimpleImputer(strategy="median", add_indicator=True)),
+                          ("scale", StandardScaler())]), NUMERIC),
     ])
-    return {
-        "logistic_regression": ("Logistic Regression", make_pipeline(
-            logistic_features,
-            LogisticRegression(class_weight="balanced", max_iter=1000),
-        )),
-        "lightgbm": ("LightGBM", Pipeline([
-            ("features", FunctionTransformer(lightgbm_input)),
-            ("classifier", LGBMClassifier(
-                n_estimators=300,
-                learning_rate=0.05,
-                class_weight="balanced",
-                random_state=42,
-                deterministic=True,
-                force_col_wise=True,
-                n_jobs=4,
-                verbosity=-1,
-            )),
-        ])),
-    }
+    return Pipeline([("prep", prep), ("model", LogisticRegression(max_iter=3000))])
 
 
-def load_splits(path):
-    laps = pd.read_csv(path)
-    required = set(FEATURES + LAP_ID + ["year", "split", TARGET])
-    missing = required.difference(laps.columns)
-    if missing:
-        raise ValueError(f"Missing dataset columns: {', '.join(sorted(missing))}")
-
-    train = laps.loc[laps["split"].eq("train")]
-    test = laps.loc[laps["split"].eq("test_2026")]
-    if len(train) + len(test) != len(laps):
-        raise ValueError("Expected split values 'train' and 'test_2026'.")
-    if not train["year"].between(2023, 2025).all() or not test["year"].eq(2026).all():
-        raise ValueError("Expected training laps from 2023–2025 and test laps from 2026.")
-    if laps[LAP_ID].isna().any().any() or set(train["race_id"]) & set(test["race_id"]):
-        raise ValueError("Lap identifiers must be present and test races must be held out.")
-    if train["race_id"].nunique() < N_SPLITS:
-        raise ValueError(f"Grouped cross-validation needs at least {N_SPLITS} training races.")
-    for split in (train, test):
-        if set(split[TARGET].unique()) != {0, 1}:
-            raise ValueError("Each split must contain both target labels, 0 and 1.")
-    return train, test
+def make_lgbm():
+    """Main model: handles missing values and the tyre-type category natively."""
+    return lgb.LGBMClassifier(n_estimators=500, learning_rate=0.03, num_leaves=31,
+                              min_child_samples=50, subsample=0.8, subsample_freq=1,
+                              colsample_bytree=0.8, random_state=42, verbose=-1)
 
 
-def scores(truth, probability):
-    predicted = probability >= THRESHOLD
-    return {
-        "average_precision": average_precision_score(truth, probability),
-        "roc_auc": roc_auc_score(truth, probability),
-        "precision": precision_score(truth, predicted, zero_division=0),
-        "recall": recall_score(truth, predicted, zero_division=0),
-        "f1": f1_score(truth, predicted, zero_division=0),
-        "accuracy": accuracy_score(truth, predicted),
-    }
+def prepare(df):
+    X = df[FEATURES].copy()
+    X["compound"] = pd.Categorical(X["compound"].astype(str),
+                                   categories=sorted(df["compound"].astype(str).unique()))
+    return X
 
 
-def evaluate_model(estimator, train, test, folds):
-    x_train = train[FEATURES]
-    y_train = train[TARGET]
-    fold_scores = []
-    for fit_rows, validation_rows in folds:
-        fold_model = clone(estimator).fit(x_train.iloc[fit_rows], y_train.iloc[fit_rows])
-        probability = fold_model.predict_proba(x_train.iloc[validation_rows])[:, 1]
-        fold_scores.append(scores(y_train.iloc[validation_rows], probability))
-
-    estimator.fit(x_train, y_train)
-    test_probability = estimator.predict_proba(test[FEATURES])[:, 1]
-    cv = pd.DataFrame(fold_scores)
-    return cv.mean().to_dict(), cv.std(ddof=0).to_dict(), test_probability
+def best_f1_threshold(y, p):
+    """Pick the probability cut-off with the best F1 (chosen on training folds only)."""
+    prec, rec, thr = precision_recall_curve(y, p)
+    f1 = 2 * prec * rec / np.clip(prec + rec, 1e-9, None)
+    return float(thr[np.argmax(f1[:-1])])
 
 
-def write_figures(test, predictions, out):
-    truth = test[TARGET]
-    confusion, axes = plt.subplots(1, len(predictions), figsize=(9, 4), layout="constrained")
-    pr, pr_axis = plt.subplots(figsize=(7, 5), layout="constrained")
-    for axis, (name, probability) in zip(axes, predictions.items()):
-        ConfusionMatrixDisplay.from_predictions(
-            truth,
-            probability >= THRESHOLD,
-            display_labels=["Stay out", "Pit"],
-            cmap="Blues",
-            colorbar=False,
-            ax=axis,
+def scores(y, p, thr):
+    pred = (p >= thr).astype(int)
+    tn, fp, fn, tp = confusion_matrix(y, pred, labels=[0, 1]).ravel()
+    return {"pr_auc": average_precision_score(y, p), "roc_auc": roc_auc_score(y, p),
+            "precision": precision_score(y, pred, zero_division=0),
+            "recall": recall_score(y, pred), "f1": f1_score(y, pred),
+            "threshold": thr, "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+            "accuracy": accuracy_score(y, pred)}
+
+
+def result_rows(name, y_tr, oof, folds, y_te, p_te, thr):
+    cv_res = scores(y_tr, oof, thr)
+    fold_pr = [average_precision_score(y_tr[rows], oof[rows]) for _, rows in folds]
+    cv_res["pr_auc_fold_std"] = float(np.std(fold_pr))
+    return [{"model": name, "data": "CV 2023-25", **cv_res},
+            {"model": name, "data": "Test 2026", **scores(y_te, p_te, thr)}]
+
+
+def main(data_path, out_dir):
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    df = pd.read_csv(data_path)
+    train = df[df.split == "train"].reset_index(drop=True)
+    test = df[df.split == "test_2026"].reset_index(drop=True)
+    X_tr, y_tr, groups = prepare(train), train[TARGET].values, train[GROUP].values
+    X_te, y_te = prepare(test), test[TARGET].values
+    print(f"Train: {len(train)} laps, {train[GROUP].nunique()} races, pit rate {y_tr.mean():.1%}")
+    print(f"Test 2026: {len(test)} laps, {test[GROUP].nunique()} races, pit rate {y_te.mean():.1%}\n")
+
+    models = {"Logistic Regression": make_logreg, "LightGBM": make_lgbm}
+    folds = list(GroupKFold(n_splits=5).split(X_tr, y_tr, groups))
+    rows, curves, preds = [], {}, train[LAP_ID + [TARGET]].copy()
+    test_preds = test[LAP_ID + [TARGET]].copy()
+    per_model_predictions = {}
+
+    for name, make in models.items():
+        print(f"Training v1 / {name}", flush=True)
+        # 1) Cross-validation on 2023-2025: every lap gets a prediction from a
+        #    model that never saw its race ("out-of-fold" predictions)
+        oof = np.zeros(len(train))
+        for tr_idx, va_idx in folds:
+            m = make().fit(X_tr.iloc[tr_idx], y_tr[tr_idx])
+            oof[va_idx] = m.predict_proba(X_tr.iloc[va_idx])[:, 1]
+        thr = best_f1_threshold(y_tr, oof)
+
+        # 2) Refit on all of 2023-2025, then test once on 2026 with the same threshold
+        final = make().fit(X_tr, y_tr)
+        p_te = final.predict_proba(X_te)[:, 1]
+        rows.extend(result_rows(name, y_tr, oof, folds, y_te, p_te, thr))
+        curves[name] = {"CV 2023-25": (y_tr, oof), "Test 2026": (y_te, p_te)}
+        key = "lgbm" if name == "LightGBM" else "logreg"
+        preds[f"p_{key}"], test_preds[f"p_{key}"] = oof, p_te
+        filename = f"{name.lower().replace(' ', '_')}_predictions.csv"
+        per_model_predictions[filename] = test[LAP_ID + [TARGET]].assign(
+            pit_probability=p_te, prediction=(p_te >= thr).astype(int),
         )
-        axis.set_title(name)
+        if name == "LightGBM":
+            booster = final.booster_
 
-        precision, recall, _ = precision_recall_curve(truth, probability)
-        ap = average_precision_score(truth, probability)
-        pr_axis.step(recall, precision, where="post", label=f"{name} (AP {ap:.3f})")
+    strict_rows = []
+    for name, oof, p_te in strict_experiment.predict(train, test, TARGET, folds):
+        strict_rows.extend(result_rows(name, y_tr, oof, folds, y_te, p_te, strict_experiment.THRESHOLD))
 
-    confusion.suptitle("2026 test confusion matrices")
-    confusion.savefig(out / "confusion_matrices.png", dpi=160)
-    plt.close(confusion)
+    # Save numbers and predictions (the SHAP and Clef work start from these)
+    res = pd.DataFrame(rows)
+    res["accuracy"] = res.pop("accuracy")
+    comparison = pd.concat([
+        res.assign(experiment="v1"),
+        pd.DataFrame(strict_rows).assign(experiment=strict_experiment.NAME),
+    ], ignore_index=True)[["experiment", *res.columns]]
+    res.to_csv(out / "metrics.csv", index=False)
+    comparison.to_csv(out / "metrics_comparison.csv", index=False)
+    preds.to_csv(out / "predictions_cv_2023_25.csv", index=False)
+    test_preds.to_csv(out / "predictions_test_2026.csv", index=False)
+    for filename, predictions in per_model_predictions.items():
+        predictions.to_csv(out / filename, index=False)
+    with (out / "features.json").open("w", encoding="utf-8") as feature_file:
+        json.dump({"features": FEATURES, "categorical": CATEGORICAL}, feature_file, indent=2)
+        feature_file.write("\n")
+    booster.save_model(str(out / "lightgbm_model.txt"))
 
-    pr_axis.axhline(truth.mean(), color="0.5", linestyle="--", label="Pit-lap prevalence")
-    pr_axis.set(xlabel="Recall", ylabel="Precision", title="2026 test precision–recall curves",
-                xlim=(0, 1), ylim=(0, 1.02))
-    pr_axis.legend()
-    pr.savefig(out / "precision_recall_curves.png", dpi=160)
-    plt.close(pr)
+    # Confusion matrices: rows = model, columns = CV / 2026
+    fig, axes = plt.subplots(2, 2, figsize=(9, 8))
+    for i, r in res.iterrows():
+        ax = axes[i // 2, i % 2]
+        cm = np.array([[r.tn, r.fp], [r.fn, r.tp]])
+        ax.imshow(cm, cmap="Blues", norm=plt.matplotlib.colors.LogNorm())
+        for (a, b), v in np.ndenumerate(cm):
+            ax.text(b, a, f"{v:,}", ha="center", va="center", fontsize=12,
+                    color="white" if v > cm.max() / 10 else "black")
+        ax.set_xticks([0, 1], ["No pit", "Pit"]); ax.set_yticks([0, 1], ["No pit", "Pit"])
+        ax.set_xlabel("Predicted"); ax.set_ylabel("Actual")
+        ax.set_title(f"{r.model}\n{r.data} (F1 = {r.f1:.2f})", fontsize=10)
+    fig.tight_layout(); fig.savefig(out / "confusion_matrices.png", dpi=150)
+    plt.close(fig)
 
+    # Precision-recall curves (better than ROC when pit laps are this rare)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), sharey=True)
+    for ax, split in zip(axes, ["CV 2023-25", "Test 2026"]):
+        for name in models:
+            y, p = curves[name][split]
+            pr, rc, _ = precision_recall_curve(y, p)
+            ax.plot(rc, pr, label=f"{name} (PR-AUC {average_precision_score(y, p):.3f})")
+        ax.axhline(curves["LightGBM"][split][0].mean(), ls="--", c="grey", label="Random guess")
+        ax.set_title(split); ax.set_xlabel("Recall"); ax.legend(fontsize=8)
+    axes[0].set_ylabel("Precision")
+    fig.tight_layout(); fig.savefig(out / "precision_recall_curves.png", dpi=150)
+    plt.close(fig)
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", type=Path, required=True, help="Lap dataset CSV")
-    parser.add_argument("--out", type=Path, required=True, help="Output directory")
-    args = parser.parse_args()
-
-    train, test = load_splits(args.data)
-    folds = list(GroupKFold(n_splits=N_SPLITS).split(train, groups=train["race_id"]))
-    metrics = []
-    predictions = {}
-    models = classifiers()
-    for name, model in models.values():
-        print(f"Training {name} with {N_SPLITS} race-grouped folds", flush=True)
-        mean, std, probability = evaluate_model(model, train, test, folds)
-        metrics.extend([
-            {"model": name, "evaluation": "CV mean", **mean},
-            {"model": name, "evaluation": "CV SD", **std},
-            {"model": name, "evaluation": "2026 test", **scores(test[TARGET], probability)},
-        ])
-        predictions[name] = probability
-
-    args.out.mkdir(parents=True, exist_ok=True)
-    table = pd.DataFrame(metrics)
-    table.to_csv(args.out / "metrics.csv", index=False)
-    for filename, (name, _) in models.items():
-        rows = test[LAP_ID + [TARGET]].copy()
-        rows["pit_probability"] = predictions[name]
-        rows["prediction"] = (predictions[name] >= THRESHOLD).astype(int)
-        rows.to_csv(args.out / f"{filename}_predictions.csv", index=False)
-    booster = models["lightgbm"][1].named_steps["classifier"].booster_
-    booster.save_model(str(args.out / "lightgbm_model.txt"))
-    write_figures(test, predictions, args.out)
-    print(table.to_string(index=False, float_format="{:.4f}".format))
+    show = comparison[["experiment", "model", "data", "threshold", "pr_auc", "roc_auc",
+                       "precision", "recall", "f1", "accuracy"]]
+    print(show.round(3).to_string(index=False))
+    print(f"\nSaved results to {out.resolve()}")
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="data/laps_dataset.csv")
+    ap.add_argument("--out", default="results")
+    args = ap.parse_args()
+    main(args.data, args.out)

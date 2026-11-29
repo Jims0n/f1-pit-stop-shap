@@ -15,17 +15,20 @@ python src/train_models.py --data data/laps_dataset.csv --out results
 
 On macOS, run `brew install libomp` if LightGBM reports a missing `libomp.dylib`. [LightGBM installation guide](https://lightgbm.readthedocs.io/en/stable/Installation-Guide.html#macos)
 
-The command writes metrics, confusion matrices, precision–recall curves, the LightGBM booster, and both models' test predictions to `results/`.
+The command runs v1 and the `strict lap-start features + balanced weights` experiment. It writes [metrics_comparison.csv](results/metrics_comparison.csv) and saves v1's metrics, figures, LightGBM booster, feature list, and predictions in `results/`.
 
 ## Results so far
 
-Both models used five-fold cross-validation grouped by `race_id` on 2023–2025 races, then were refit on those races and evaluated on the 2026 holdout. Both used balanced class weights and a fixed 0.50 classification threshold. Features use lap-start and prior-lap information. The in-lap safety-car flags, finished-race length and its derivatives, and the gap-behind estimate from another driver's lap timestamp were excluded.
+Both experiments used five-fold cross-validation grouped by `race_id` on 2023–2025 races. The script refits each model on all training races and evaluates it on the 2026 holdout.
 
-| Model | Evaluation | Average precision | ROC AUC | Precision | Recall | F1 | Accuracy |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Logistic Regression | Grouped CV | 0.0776 ± 0.0103 | 0.7265 ± 0.0372 | 0.0583 ± 0.0038 | 0.6719 ± 0.0936 | 0.1071 ± 0.0057 | 0.6748 ± 0.0549 |
-| Logistic Regression | 2026 test | 0.0826 | 0.6934 | 0.0550 | 0.6003 | 0.1008 | 0.6528 |
-| LightGBM | Grouped CV | 0.1259 ± 0.0137 | 0.7979 ± 0.0144 | 0.1061 ± 0.0177 | 0.5516 ± 0.0759 | 0.1760 ± 0.0219 | 0.8487 ± 0.0282 |
-| LightGBM | 2026 test | 0.0894 | 0.7270 | 0.0828 | 0.4946 | 0.1419 | 0.8060 |
+- **v1** uses the original features, preprocessing, and model parameters, including `sc_during_lap` and `vsc_during_lap` so that the models can reflect same-lap safety-car decisions. Each model uses equal class weights and carries its best-F1 threshold from pooled out-of-fold predictions into the holdout.
+- **strict lap-start features + balanced weights** reproduces the earlier model settings with balanced weights and a fixed 0.50 threshold. Its inputs omit both in-lap safety-car flags.
 
-CV values are fold means ± one standard deviation. The 2026 holdout has 22,759 laps across 20 races, of which 738 laps (3.24%) are pit laps. Full values are in [results/metrics.csv](results/metrics.csv).
+| Experiment | Model | 2026 threshold | Average precision | ROC AUC | Precision | Recall | F1 | Accuracy |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| v1 | Logistic Regression | 0.0922 | 0.1942 | 0.7434 | 0.1489 | 0.3835 | 0.2146 | 0.9090 |
+| v1 | LightGBM | 0.1682 | 0.1888 | 0.8065 | 0.1763 | 0.3469 | 0.2338 | 0.9263 |
+| Strict | Logistic Regression | 0.5000 | 0.0826 | 0.6934 | 0.0550 | 0.6003 | 0.1008 | 0.6528 |
+| Strict | LightGBM | 0.5000 | 0.0894 | 0.7270 | 0.0828 | 0.4946 | 0.1419 | 0.8060 |
+
+The comparison CSV reports pooled out-of-fold scores for both experiments. `pr_auc` is average precision. The 2026 holdout has 22,759 laps across 20 races and 738 pit laps (3.24%).

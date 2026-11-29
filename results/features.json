@@ -1,0 +1,30 @@
+{
+  "features": [
+    "compound",
+    "tyre_age",
+    "laps_in_stint",
+    "stint_number",
+    "n_dry_compounds_used",
+    "needs_second_compound",
+    "is_pit_out_lap",
+    "laps_remaining",
+    "race_progress",
+    "position",
+    "is_leader",
+    "gap_to_leader",
+    "gap_ahead",
+    "gap_behind",
+    "lapped",
+    "sc_at_lap_start",
+    "vsc_at_lap_start",
+    "sc_during_lap",
+    "vsc_during_lap",
+    "prev_lap_delta",
+    "track_temperature",
+    "air_temperature",
+    "rainfall"
+  ],
+  "categorical": [
+    "compound"
+  ]
+}
