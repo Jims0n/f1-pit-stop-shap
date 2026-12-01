@@ -5,3 +5,4 @@ scikit-learn
 lightgbm
 matplotlib
 shap
+optuna
