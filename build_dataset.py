@@ -19,6 +19,8 @@ Leakage rule
     but mention it in the report. Models can be run with and without it.
 
 Races skipped
+    - races starting after RACE_CUTOFF (2026-12-01, UTC date), so the dataset
+      stays frozen at 22 races for 2026 (last one: Lusail, 29 Nov 2026)
     - races where OpenF1's lap data is under 60% complete (e.g. Miami 2025)
 
 Pit stops
@@ -72,6 +74,7 @@ CACHE = Path("cache")
 OUT = Path("data")
 MIN_INTERVAL = 2.1   # seconds between live API calls, safely under free-tier limits
 MIN_COVERAGE = 0.6   # skip a race if under 60% of its expected driver-laps exist
+RACE_CUTOFF = "2026-12-01"   # freeze the dataset: races starting after this date (UTC) are skipped
 DRY = {"SOFT", "MEDIUM", "HARD"}
 WET = {"INTERMEDIATE", "WET"}
 _last_call = 0.0
@@ -127,10 +130,11 @@ def race_sessions(year):
         return df
     df["date_start"] = to_dt(df["date_start"])
     finished = df["date_start"] < pd.Timestamp.now(tz="UTC") - pd.Timedelta(hours=6)
-    return df[finished].sort_values("date_start").reset_index(drop=True)
+    frozen = df["date_start"].dt.date <= pd.Timestamp(RACE_CUTOFF).date()
+    return df[finished & frozen].sort_values("date_start").reset_index(drop=True)
 
 
-ENDPOINTS = ["laps", "stints", "pit", "race_control", "intervals", "position", "weather"]
+ENDPOINTS = ["laps", "stints", "pit", "race_control", "intervals", "position", "weather", "drivers"]
 
 
 def load_frames(session_key):
@@ -458,7 +462,16 @@ def build_session(sess, f, log):
     laps.insert(3, "session_key", int(sess["session_key"]))
     laps["is_leader"] = (laps["position"] == 1).astype(int)
 
-    cols = ["race_id", "year", "circuit", "session_key", "driver_number", "lap_number",
+    # ---- team per driver for this session (from /drivers) --------------------
+    drv = f.get("drivers", pd.DataFrame())
+    if not drv.empty and {"driver_number", "team_name"} <= set(drv):
+        drv = drv.dropna(subset=["driver_number"]).assign(driver_number=lambda d: d.driver_number.astype(int))
+        teams = drv.drop_duplicates("driver_number", keep="last").set_index("driver_number")["team_name"]
+        laps["team_name"] = laps["driver_number"].map(teams)
+    else:
+        laps["team_name"] = np.nan
+
+    cols = ["race_id", "year", "circuit", "session_key", "driver_number", "team_name", "lap_number",
             # tyres
             "compound", "tyre_age", "stint_number", "laps_in_stint",
             "n_dry_compounds_used", "needs_second_compound", "is_pit_out_lap",
