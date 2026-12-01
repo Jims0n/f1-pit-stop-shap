@@ -1,0 +1,95 @@
+chart,split,group,x,laps,pit_laps,value,metric,note
+pit_rate_vs_tyre_age,train,HARD,0-2,3471.0,8,0.0023048112935753384,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,3-5,3815.0,8,0.0020969855832241153,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,6-8,3778.0,17,0.004499735309687666,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,9-11,3699.0,34,0.009191673425250067,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,12-14,3549.0,40,0.011270780501549732,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,15-17,3305.0,90,0.02723146747352496,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,18-20,2885.0,70,0.024263431542461005,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,21-23,2492.0,74,0.02969502407704655,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,24-26,2050.0,64,0.03121951219512195,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,27-29,1655.0,76,0.045921450151057405,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,30-32,1258.0,36,0.028616852146263912,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,33-35,927.0,27,0.02912621359223301,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,36-38,720.0,19,0.02638888888888889,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,39-41,509.0,11,0.021611001964636542,pit_rate,shown
+pit_rate_vs_tyre_age,train,HARD,42-44,315.0,8,0.025396825396825397,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,0-2,2988.0,17,0.005689424364123159,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,3-5,3877.0,14,0.0036110394635027084,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,6-8,3860.0,82,0.021243523316062177,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,9-11,3567.0,133,0.03728623493131483,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,12-14,3104.0,120,0.03865979381443299,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,15-17,2611.0,147,0.05630026809651475,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,18-20,2041.0,144,0.07055365017148457,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,21-23,1537.0,98,0.06376057254391672,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,24-26,1099.0,113,0.10282074613284804,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,27-29,712.0,66,0.09269662921348315,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,30-32,420.0,51,0.12142857142857143,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,33-35,244.0,25,0.10245901639344263,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,36-38,136.0,18,0.1323529411764706,pit_rate,shown
+pit_rate_vs_tyre_age,train,MEDIUM,39-41,80.0,8,0.1,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,MEDIUM,42-44,55.0,1,0.01818181818181818,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,SOFT,0-2,837.0,13,0.015531660692951015,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,3-5,1445.0,25,0.01730103806228374,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,6-8,1396.0,44,0.03151862464183381,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,9-11,1210.0,47,0.03884297520661157,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,12-14,997.0,56,0.05616850551654965,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,15-17,731.0,40,0.05471956224350205,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,18-20,536.0,31,0.05783582089552239,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,21-23,362.0,28,0.07734806629834254,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,24-26,221.0,21,0.09502262443438914,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,27-29,101.0,11,0.10891089108910891,pit_rate,shown
+pit_rate_vs_tyre_age,train,SOFT,30-32,59.0,9,0.15254237288135594,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,SOFT,33-35,34.0,3,0.08823529411764706,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,SOFT,36-38,15.0,3,0.2,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,SOFT,39-41,6.0,0,0.0,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,SOFT,42-44,5.0,1,0.2,pit_rate,hidden (< 100 laps)
+pit_rate_vs_tyre_age,train,excluded,UNKNOWN / wet / missing,4274.0,149,,excluded_laps,not a dry compound
+safety_car_effect,train,No SC / VSC,,69796.0,1793,0.02568915124075878,pit_rate,
+safety_car_effect,train,SC at lap start,,2585.0,51,0.019729206963249517,pit_rate,
+safety_car_effect,train,VSC at lap start,,646.0,32,0.04953560371517028,pit_rate,
+safety_car_effect,train,SC during lap,,3206.0,273,0.0851528384279476,pit_rate,
+safety_car_effect,train,VSC during lap,,1119.0,105,0.0938337801608579,pit_rate,
+safety_car_effect,train,All laps (base rate),,73892.0,2151,0.029110052509067286,pit_rate,
+safety_car_effect,test_2026,No SC / VSC,,21442.0,478,0.022292696576811863,pit_rate,
+safety_car_effect,test_2026,SC at lap start,,1071.0,56,0.05228758169934641,pit_rate,
+safety_car_effect,test_2026,VSC at lap start,,598.0,24,0.04013377926421405,pit_rate,
+safety_car_effect,test_2026,SC during lap,,1335.0,178,0.13333333333333333,pit_rate,
+safety_car_effect,test_2026,VSC during lap,,1069.0,112,0.10477081384471469,pit_rate,
+safety_car_effect,test_2026,All laps (base rate),,23705.0,761,0.03210293187091331,pit_rate,
+era_tyre_age_at_stop,train,SOFT,,333.0,333,14.0,median_tyre_age,"IQR 9-20, mean 14.7"
+era_tyre_age_at_stop,test_2026,SOFT,,249.0,249,16.0,median_tyre_age,"IQR 10-26, mean 17.5"
+era_tyre_age_at_stop,train,MEDIUM,,1047.0,1047,18.0,median_tyre_age,"IQR 12-24, mean 18.6"
+era_tyre_age_at_stop,test_2026,MEDIUM,,284.0,284,18.0,median_tyre_age,"IQR 13-24, mean 18.6"
+era_tyre_age_at_stop,train,HARD,,622.0,622,22.0,median_tyre_age,"IQR 17-29, mean 23.7"
+era_tyre_age_at_stop,test_2026,HARD,,181.0,181,21.0,median_tyre_age,"IQR 15-25, mean 20.9"
+era_stops_per_driver,train,,0,,55,0.04116766467065868,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,train,,1,,565,0.42290419161676646,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,train,,2,,588,0.44011976047904194,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,train,,3+,,128,0.09580838323353294,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,test_2026,,0,,25,0.0556792873051225,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,test_2026,,1,,194,0.43207126948775054,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,test_2026,,2,,140,0.311804008908686,share_of_driver_races,pit_laps = driver-races
+era_stops_per_driver,test_2026,,3+,,90,0.20044543429844097,share_of_driver_races,pit_laps = driver-races
+era_share_stops_under_sc_vsc,train,,,,2151,0.16643421664342167,share_of_stops,358 under SC/VSC (during lap)
+era_share_stops_under_sc_vsc,test_2026,,,,761,0.3718791064388962,share_of_stops,283 under SC/VSC (during lap)
+pit_rate_vs_race_progress,test_2026,,0-10%,2035.0,57,0.02800982800982801,pit_rate,
+pit_rate_vs_race_progress,test_2026,,10-20%,2631.0,60,0.02280501710376283,pit_rate,
+pit_rate_vs_race_progress,test_2026,,20-30%,2564.0,101,0.03939157566302652,pit_rate,
+pit_rate_vs_race_progress,test_2026,,30-40%,2557.0,91,0.035588580367618305,pit_rate,
+pit_rate_vs_race_progress,test_2026,,40-50%,2430.0,99,0.040740740740740744,pit_rate,
+pit_rate_vs_race_progress,test_2026,,50-60%,2525.0,108,0.042772277227722776,pit_rate,
+pit_rate_vs_race_progress,test_2026,,60-70%,2438.0,93,0.03814602132895816,pit_rate,
+pit_rate_vs_race_progress,test_2026,,70-80%,2285.0,64,0.02800875273522976,pit_rate,
+pit_rate_vs_race_progress,test_2026,,80-90%,2328.0,72,0.030927835051546393,pit_rate,
+pit_rate_vs_race_progress,test_2026,,90-100%,1912.0,16,0.008368200836820083,pit_rate,
+pit_rate_vs_race_progress,train,,0-10%,5969.0,54,0.009046741497738315,pit_rate,
+pit_rate_vs_race_progress,train,,10-20%,7944.0,267,0.03361027190332326,pit_rate,
+pit_rate_vs_race_progress,train,,20-30%,7824.0,348,0.04447852760736196,pit_rate,
+pit_rate_vs_race_progress,train,,30-40%,7896.0,283,0.03584093211752786,pit_rate,
+pit_rate_vs_race_progress,train,,40-50%,7394.0,258,0.03489315661347038,pit_rate,
+pit_rate_vs_race_progress,train,,50-60%,7975.0,316,0.03962382445141066,pit_rate,
+pit_rate_vs_race_progress,train,,60-70%,7694.0,301,0.039121393293475436,pit_rate,
+pit_rate_vs_race_progress,train,,70-80%,7466.0,206,0.02759174926332708,pit_rate,
+pit_rate_vs_race_progress,train,,80-90%,7440.0,70,0.009408602150537635,pit_rate,
+pit_rate_vs_race_progress,train,,90-100%,6290.0,48,0.007631160572337043,pit_rate,
