@@ -1,0 +1,56 @@
+{
+  "selected": "LightGBM ablation + rival tuned",
+  "model": "LightGBM",
+  "model_file": "lightgbm_final.txt",
+  "features": [
+    "compound",
+    "tyre_age",
+    "laps_in_stint",
+    "stint_number",
+    "n_dry_compounds_used",
+    "needs_second_compound",
+    "is_pit_out_lap",
+    "laps_remaining",
+    "race_progress",
+    "position",
+    "is_leader",
+    "gap_to_leader",
+    "gap_ahead",
+    "gap_behind",
+    "lapped",
+    "sc_at_lap_start",
+    "vsc_at_lap_start",
+    "prev_lap_delta",
+    "track_temperature",
+    "air_temperature",
+    "rainfall",
+    "car_ahead_pitted_prev",
+    "car_behind_pitted_prev",
+    "teammate_pitted_prev",
+    "n_pitted_prev"
+  ],
+  "categorical": [
+    "compound"
+  ],
+  "rival_features": [
+    "car_ahead_pitted_prev",
+    "car_behind_pitted_prev",
+    "teammate_pitted_prev",
+    "n_pitted_prev"
+  ],
+  "params": {
+    "learning_rate": 0.01693386734954925,
+    "n_estimators": 207,
+    "num_leaves": 17,
+    "min_child_samples": 159,
+    "subsample": 0.6627202560701991,
+    "colsample_bytree": 0.653416143819659,
+    "reg_lambda": 2.0023203053793655,
+    "scale_pos_weight": 4.2943842011627344,
+    "subsample_freq": 1,
+    "random_state": 42,
+    "verbose": -1
+  },
+  "threshold": 0.3985217865410377,
+  "trained_on": "all 2023-25 races (split == train)"
+}

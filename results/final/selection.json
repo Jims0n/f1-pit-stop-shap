@@ -1,0 +1,5 @@
+{
+  "selected": "LightGBM ablation + rival tuned",
+  "metric": "green-flag CV PR-AUC (pooled out-of-fold)",
+  "cv_green_pr_auc": 0.19702195886592686
+}
