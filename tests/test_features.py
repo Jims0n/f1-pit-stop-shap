@@ -9,7 +9,8 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from features import RIVAL_FEATURES, add_rival_features  # noqa: E402
+from features import (RIVAL_FEATURES, add_rival_features, expected_stint_length,  # noqa: E402
+                      tyre_life_for_split)
 
 
 def tiny_race():
@@ -60,7 +61,41 @@ def test_current_lap_does_not_change_features():
     assert not base.loc[~same, RIVAL_FEATURES].equals(out.loc[~same, RIVAL_FEATURES])
 
 
+def stint_table():
+    # (race, circuit, compound, tyre_age, pit_this_lap); only pit rows matter for the medians.
+    rows = [
+        ("A1", "Monza", "SOFT", 10, 1), ("A2", "Monza", "SOFT", 20, 1),     # train: Monza SOFT median 15
+        ("A1", "Monza", "HARD", 30, 1),                                      # train: HARD median 30
+        ("A2", "Monza", "SOFT", 5, 0),                                       # not a stop: ignored
+        ("V", "Monza", "SOFT", 100, 1), ("V", "Monza", "SOFT", 6, 0),        # validation race (extreme)
+        ("V", "Suzuka", "HARD", 12, 0),                                      # pair unseen -> HARD fallback
+        ("V", "Monza", "UNKNOWN", 4, 0),                                     # unknown -> NaN
+    ]
+    return pd.DataFrame(rows, columns=["race_id", "circuit", "compound", "tyre_age", "pit_this_lap"])
+
+
+def test_tyre_life_medians_come_from_training_fold_only():
+    df = stint_table()
+    tr, va = df[df.race_id != "V"], df[df.race_id == "V"]
+    _, va_out = tyre_life_for_split(tr, va)
+
+    # validation rows use the TRAINING medians (Monza SOFT 15, HARD 30), not the
+    # full-data median (Monza SOFT = median(10, 20, 100) = 20)
+    assert expected_stint_length(df)["pair"][("Monza", "SOFT")] == 20
+    assert list(va_out.expected_stint_length.iloc[:3]) == [15, 15, 30]
+    assert list(va_out.tyre_life_used.iloc[:3]) == [100 / 15, 6 / 15, 12 / 30]
+    assert pd.isna(va_out.tyre_life_used.iloc[3])
+
+    # changing the validation fold's labels/tyre ages cannot change its own feature scale
+    va2 = va.copy()
+    va2["pit_this_lap"] = 1
+    va2["tyre_age"] = [1, 1, 1, 1]
+    _, va2_out = tyre_life_for_split(tr, va2)
+    assert list(va2_out.expected_stint_length.iloc[:3]) == [15, 15, 30]
+
+
 if __name__ == "__main__":
     test_values_come_from_previous_lap()
     test_current_lap_does_not_change_features()
+    test_tyre_life_medians_come_from_training_fold_only()
     print("all tests passed")
