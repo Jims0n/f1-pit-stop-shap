@@ -17,7 +17,9 @@ On macOS, run `brew install libomp` if LightGBM reports a missing `libomp.dylib`
 
 The command runs v1, the strict-feature experiment, and the safety-car ablation. It writes [metrics_comparison.csv](results/metrics_comparison.csv) and saves v1's metrics, figures, LightGBM booster, feature list, and predictions in `results/`.
 
-Use `python src/train_models.py --ablation-only` to update the ablation in an existing comparison CSV. Run `python src/explain_shap.py` to explain the saved v1 LightGBM model. It uses 5,000 training laps sampled with seed 42 and all 2026 laps, and writes plots and [feature rankings](results/shap/top_features.csv) to `results/shap/`. The SHAP values describe contributions to the model's pit-stop log-odds. [TreeExplainer documentation](https://shap.readthedocs.io/en/stable/generated/shap.TreeExplainer.html)
+Use `python src/train_models.py --ablation-only` to update the ablation in an existing comparison CSV. Run `python src/explain_shap_final.py` to reproduce the saved final model's 2026 green-flag average precision and generate its explanations. It explains 5,000 green-flag training laps sampled with seed 42 and every green-flag holdout lap. Both beeswarms use the training feature order. The plots are in pit-stop log-odds, and positive rank changes in the CSV indicate a higher rank in 2026. [Final SHAP plots and feature ranks](results/shap_final) · [TreeExplainer documentation](https://shap.readthedocs.io/en/stable/generated/shap.TreeExplainer.html)
+
+The earlier v1 explanation script is `python src/explain_shap.py`. The committed v1 SHAP figures record the run before the dataset rebuild. [Historical v1 SHAP plots](results/shap)
 
 ## Results so far
 
@@ -29,11 +31,17 @@ Each experiment uses five-fold cross-validation grouped by `race_id` on 2023–2
 
 | Experiment | Model | 2026 threshold | Average precision | ROC AUC | Precision | Recall | F1 | Accuracy |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| v1 | Logistic Regression | 0.0922 | 0.1942 | 0.7434 | 0.1489 | 0.3835 | 0.2146 | 0.9090 |
-| v1 | LightGBM | 0.1682 | 0.1888 | 0.8065 | 0.1763 | 0.3469 | 0.2338 | 0.9263 |
-| Strict | Logistic Regression | 0.5000 | 0.0826 | 0.6934 | 0.0550 | 0.6003 | 0.1008 | 0.6528 |
-| Strict | LightGBM | 0.5000 | 0.0894 | 0.7270 | 0.0828 | 0.4946 | 0.1419 | 0.8060 |
-| v1 ablation | Logistic Regression | 0.0738 | 0.0737 | 0.6772 | 0.0827 | 0.3008 | 0.1298 | 0.8692 |
-| v1 ablation | LightGBM | 0.1356 | 0.0918 | 0.7323 | 0.1125 | 0.2995 | 0.1636 | 0.9007 |
+| v1 | Logistic Regression | 0.0968 | 0.2247 | 0.7516 | 0.1792 | 0.3741 | 0.2423 | 0.9243 |
+| v1 | LightGBM | 0.1686 | 0.2053 | 0.8146 | 0.1778 | 0.3554 | 0.2370 | 0.9260 |
+| Strict | Logistic Regression | 0.5000 | 0.0930 | 0.7032 | 0.0560 | 0.6160 | 0.1026 | 0.6516 |
+| Strict | LightGBM | 0.5000 | 0.1012 | 0.7383 | 0.0869 | 0.5549 | 0.1503 | 0.7971 |
+| v1 ablation | Logistic Regression | 0.0736 | 0.0829 | 0.6854 | 0.0840 | 0.2918 | 0.1304 | 0.8741 |
+| v1 ablation | LightGBM | 0.1369 | 0.0943 | 0.7416 | 0.1096 | 0.2818 | 0.1578 | 0.9027 |
 
-The comparison CSV reports pooled out-of-fold and holdout scores for all three experiments. `pr_auc` is average precision. The 2026 holdout has 22,759 laps across 20 races and 738 pit laps (3.24%).
+These results use the rebuilt dataset and all laps in each split. The comparison CSV includes pooled out-of-fold and holdout scores. `pr_auc` is average precision. The 2026 holdout has 24,796 laps across 22 races and 802 pit laps (3.23%).
+
+## Final model on green-flag laps
+
+The tuned LightGBM with rival features reproduced a 2026 green-flag average precision of **0.148003** on 22,506 laps, including 512 stops. Jimson's green-flag mask requires both during-lap safety-car flags to be zero. The final model uses a CV-selected threshold of 0.398522. [Final results and thresholds](results/final/final_results.csv)
+
+The score is 2.006× the untuned LightGBM ablation's 0.073785, 1.573× Logistic Regression with rival features at 0.094082, and 6.506× the 0.022749 pit-lap prevalence. [Paired LightGBM and Logistic Regression comparisons](results/final/paired_differences.csv)
