@@ -61,7 +61,7 @@ def model_inputs(rows, features, categorical, booster):
     return inputs
 
 
-def explain(explainer, booster, inputs):
+def explain(explainer, booster, inputs, *, feature_labels=FEATURE_LABELS):
     explanation = explainer(inputs)
     if explanation.values.shape != inputs.shape:
         raise ValueError("Expected one pit-stop log-odds contribution per lap and feature.")
@@ -74,7 +74,7 @@ def explain(explainer, booster, inputs):
         values=explanation.values,
         base_values=explanation.base_values,
         data=inputs,
-        feature_names=[FEATURE_LABELS[name] for name in inputs.columns],
+        feature_names=[feature_labels[name] for name in inputs.columns],
     )
 
 
@@ -92,33 +92,32 @@ def save_figure(figure, path):
     plt.close(figure)
 
 
-def plot_beeswarm(explanation, out):
+def plot_beeswarm(explanation, path, title, *, order=shap.Explanation.abs.mean(0)):
     np.random.seed(SEED)
     figure, ax = plt.subplots(figsize=(11, 10), layout="constrained")
     shap.plots.beeswarm(
-        explanation, max_display=len(explanation.feature_names), ax=ax, plot_size=None,
+        explanation, order=order, max_display=len(explanation.feature_names), ax=ax, plot_size=None,
         s=9, alpha=0.65, show=False,
     )
-    ax.set(title=f"Global feature effects · 2023–25 ({len(explanation):,} sampled laps)",
-           xlabel="SHAP value (pit-stop log-odds)")
-    save_figure(figure, out / "beeswarm_2023_25.png")
+    ax.set(title=title, xlabel="SHAP value (pit-stop log-odds)")
+    save_figure(figure, path)
 
 
-def plot_comparison(rankings, train_count, test_count, out):
+def plot_comparison(rankings, train_count, test_count, out, *, title="Feature importance by period"):
     figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(12, 8), layout="constrained")
     positions = np.arange(len(rankings))
-    for ax, period, title, color in (
+    for ax, period, panel_title, color in (
         (axes[0], "2023_25", f"2023–25 · {train_count:,} sampled laps", "#305f91"),
         (axes[1], "2026", f"2026 · {test_count:,} laps", "#167a70"),
     ):
         ax.barh(positions, rankings[f"mean_abs_shap_{period}"], color=color)
-        ax.set_title(title, pad=10)
+        ax.set_title(panel_title, pad=10)
         ax.set_axisbelow(True)
         ax.grid(axis="x", alpha=0.2)
         ax.spines[["top", "right"]].set_visible(False)
     axes[0].set_yticks(positions, rankings["label"])
     axes[0].invert_yaxis()
-    figure.suptitle("Feature importance by period", fontsize=15)
+    figure.suptitle(title, fontsize=15)
     figure.supxlabel("Mean absolute SHAP value (pit-stop log-odds)")
     save_figure(figure, out / "mean_abs_shap_comparison.png")
 
@@ -204,7 +203,8 @@ def main(data_path, results):
     out.mkdir(parents=True, exist_ok=True)
     rankings = feature_rankings(features, train_shap, test_shap)
     rankings.to_csv(out / "top_features.csv", index=False)
-    plot_beeswarm(train_shap, out)
+    plot_beeswarm(train_shap, out / "beeswarm_2023_25.png",
+                  f"Global feature effects · 2023–25 ({len(train):,} sampled laps)")
     plot_comparison(rankings, len(train), len(test), out)
     plot_dependence(test, test_shap, features, out)
     plot_waterfalls(examples, test_shap, features, out)
