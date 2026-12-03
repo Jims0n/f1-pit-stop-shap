@@ -1,0 +1,43 @@
+Frozen F1 model · 2026 label-noise sensitivity
+
+Main snapshot: 1984dc86c7aa5bf2fbfcc6c1dace98c406787aa8
+Dataset: data/laps_dataset.csv (Git blob d491041b2610b6ee1ca7f5ac10c0ff0f3078bbd6)
+Saved booster: results/final/lightgbm_final.txt (207 trees)
+Predictions reproduced from the saved booster. No model, threshold, or explanatory background was fitted on 2026.
+
+Race exclusion rule
+Apply the pre-registered rule only to the performance and SHAP cohort comparisons. Exclude races with (A + B) / labelled stops strictly greater than 25%.
+2026_Melbourne: 9 A flags + 7 B flags / 25 labelled stops = 64.00%.
+2026_Kuala_Lumpur: 19 A flags + 4 B flags / 65 labelled stops = 35.38%.
+
+1. Green-flag final-model performance
+Frozen threshold: 0.3985217865410377. Green flag follows src/final_test.py and requires both during-lap SC/VSC flags to be zero.
+PR-AUC is average precision. Random-guess baseline is the pit-lap prevalence in each cohort.
+                            Cohort  Races  Green laps  Pit laps   PR-AUC  Random baseline  Precision   Recall       F1  TP  FP  FN    TN
+                  All frozen races     22       22506       512 0.148003         0.022749   0.167451 0.347656 0.226032 178 885 334 21109
+Exclude Melbourne and Kuala Lumpur     20       20832       473 0.154168         0.022705   0.170466 0.363636 0.232119 172 837 301 19522
+
+2. Share of driver-races with at least three recorded stops
+This check keeps all races in each era. The denominator is all driver-races with a retained row, including zero-stop driver-races.
+A is a labelled stop followed by UNKNOWN on the next retained lap or by no later retained lap. Those labels are removed from the stop counts.
+B is an unlabelled boundary between different known compounds and stints. B contributes zero labelled stops in either calculation.
+A last-retained-lap flag identifies the end of a recorded sequence. The dataset builder drops each driver’s final raw lap.
+    Era  Driver-races  A labels removed  B unlabelled boundaries  3+ before Before share  3+ after After share Change (pp)
+2023–25          1336                25                       33        128        9.58%       124       9.28%       -0.30
+   2026           471                52                       13         90       19.11%        70      14.86%       -4.25
+
+3. Mean absolute SHAP on 2026 green-flag laps
+TreeExplainer uses the saved booster and the same tree-path-dependent background for both cohorts. Values are in pit-stop log-odds.
+Compute attributions once on the full green-flag holdout, then average the same attributions within each cohort.
+The table includes features in the top 10 of either cohort. Positive rank change means the feature moves up after the exclusion.
+                            Feature  Rank all  Mean |SHAP| all  Rank excluding two  Mean |SHAP| excluding two  Rank change
+              Laps in current stint         1         0.344120                   1                   0.343135            0
+Previous lap time versus stint best         2         0.303245                   2                   0.301483            0
+                      Tyre compound         3         0.284684                   3                   0.283392            0
+              Laps on current tyres         4         0.229704                   4                   0.229411            0
+   Cars that pitted on previous lap         5         0.220574                   5                   0.223477            0
+            Dry tyre compounds used         6         0.215401                   6                   0.216040            0
+                      Race progress         7         0.187232                   7                   0.188623            0
+                     Laps remaining         8         0.126862                   8                   0.127078            0
+ Second dry compound still required         9         0.106372                   9                   0.107687            0
+                  Gap to car behind        10         0.099348                  10                   0.099375            0
