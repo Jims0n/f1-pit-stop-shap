@@ -1,0 +1,38 @@
+version,model,evaluation,lap_scope,pr_auc,precision,recall,f1,threshold,races,laps,pit_laps,source,accuracy
+v1,LightGBM,CV 2023-25,All laps,0.18579153129260456,0.19158200290275762,0.3068340306834031,0.23588277340957828,0.1686248110406268,,73892,2151,results/metrics_comparison.csv,0.94213175986575
+v1,LightGBM,Test 2026,All laps,0.20529843255932032,0.17779164067373673,0.3553615960099751,0.23700623700623702,0.1686248110406268,,24796,802,results/metrics_comparison.csv,0.9259961284078078
+v1,LightGBM,CV 2023-25,Green-flag laps,0.11147839796873484,,,,0.1686248110406268,,69796,1793,results/subset_scores.csv; results/metrics_comparison.csv,
+v1,LightGBM,Test 2026,Green-flag laps,0.07602019347772641,,,,0.1686248110406268,,22506,512,results/subset_scores.csv; results/metrics_comparison.csv,
+v1,Logistic Regression,CV 2023-25,All laps,0.1414836593042168,0.1661631419939577,0.2556950255695026,0.20142830983336385,0.09679870046724325,,73892,2151,results/metrics_comparison.csv,0.9409814323607427
+v1,Logistic Regression,Test 2026,All laps,0.2246951761346294,0.17921146953405018,0.3740648379052369,0.24232633279483037,0.09679870046724325,,24796,802,results/metrics_comparison.csv,0.9243426359090176
+v1,Logistic Regression,CV 2023-25,Green-flag laps,0.068207753174718,,,,0.09679870046724325,,69796,1793,results/subset_scores.csv; results/metrics_comparison.csv,
+v1,Logistic Regression,Test 2026,Green-flag laps,0.0564536593804297,,,,0.09679870046724325,,22506,512,results/subset_scores.csv; results/metrics_comparison.csv,
+v1 without during-lap safety car,LightGBM,CV 2023-25,All laps,0.1182017062026921,0.14075959279561473,0.33426313342631336,0.19809891169582586,0.13692452177361011,,73892,2151,results/metrics_comparison.csv,0.9212228658041466
+v1 without during-lap safety car,LightGBM,Test 2026,All laps,0.09430088156097217,0.1096023278370514,0.2817955112219451,0.15782122905027932,0.13692452177361011,,24796,802,results/metrics_comparison.csv,0.9027262461687369
+v1 without during-lap safety car,LightGBM,CV 2023-25,Green-flag laps,0.11437987870167658,,,,0.13692452177361011,,69796,1793,results/final/final_results.csv; results/subset_scores.csv,
+v1 without during-lap safety car,LightGBM,Test 2026,Green-flag laps,0.07378471730604944,,,,0.13692452177361011,,22506,512,results/final/final_results.csv,
+v1 without during-lap safety car,Logistic Regression,CV 2023-25,All laps,0.07568885807765972,0.09926017262638717,0.299395629939563,0.14909133001504804,0.07363615157291628,,73892,2151,results/metrics_comparison.csv,0.900516970714015
+v1 without during-lap safety car,Logistic Regression,Test 2026,All laps,0.08292824498434564,0.08396124865446716,0.29177057356608477,0.13039843967679018,0.07363615157291628,,24796,802,results/metrics_comparison.csv,0.8741329246652686
+v1 without during-lap safety car,Logistic Regression,CV 2023-25,Green-flag laps,0.06789851134141782,,,,0.07363615157291024,,69796,1793,results/final/final_results.csv; results/subset_scores.csv,
+v1 without during-lap safety car,Logistic Regression,Test 2026,Green-flag laps,0.05559191689188926,,,,0.07363615157291024,,22506,512,results/final/final_results.csv,
+strict lap-start features + balanced weights,LightGBM,CV 2023-25,All laps,0.12503915292005147,0.10091040585382456,0.5513714551371455,0.17059838895281934,0.5,,73892,2151,results/metrics_comparison.csv,0.8439343907324203
+strict lap-start features + balanced weights,LightGBM,Test 2026,All laps,0.10120287981807365,0.08693104121898808,0.5548628428927681,0.15031244722175308,0.5,,24796,802,results/metrics_comparison.csv,0.7971043716728504
+strict lap-start features + balanced weights,Logistic Regression,CV 2023-25,All laps,0.06855593858664183,0.05784523473136076,0.6662017666201767,0.10644777893329371,0.5,,73892,2151,results/metrics_comparison.csv,0.6744167162886374
+strict lap-start features + balanced weights,Logistic Regression,Test 2026,All laps,0.09302840506495012,0.055977337110481584,0.6159600997506235,0.10262802534538278,0.5,,24796,802,results/metrics_comparison.csv,0.6515970317793193
+Untuned LightGBM + rival features,LightGBM,CV 2023-25,All laps,0.16873977791040815,,,,0.14365718766305288,,73892,2151,results/final/final_results.csv; results/subset_scores.csv,
+Untuned LightGBM + rival features,LightGBM,Test 2026,All laps,0.15025605457152041,0.1604179471419791,0.3254364089775561,0.21490325236722932,0.14365718766305288,,24796,802,results/final/final_results.csv,0.9230924342635909
+Untuned LightGBM + rival features,LightGBM,CV 2023-25,Green-flag laps,0.16178782241019157,,,,0.14365718766305288,,69796,1793,results/final/final_results.csv; results/subset_scores.csv,
+Untuned LightGBM + rival features,LightGBM,Test 2026,Green-flag laps,0.11963331218221342,,,,0.14365718766305288,,22506,512,results/final/final_results.csv,
+Logistic Regression + rival features,Logistic Regression,CV 2023-25,All laps,0.13467658094688822,,,,0.08690600977254721,,73892,2151,results/final/final_results.csv; results/subset_scores.csv,
+Logistic Regression + rival features,Logistic Regression,Test 2026,All laps,0.12344424609564283,0.14476386036960986,0.3516209476309227,0.2050909090909091,0.08690600977254721,,24796,802,results/final/final_results.csv,0.9118406194547508
+Logistic Regression + rival features,Logistic Regression,CV 2023-25,Green-flag laps,0.12751039646865076,,,,0.08690600977254721,,69796,1793,results/final/final_results.csv; results/subset_scores.csv,
+Logistic Regression + rival features,Logistic Regression,Test 2026,Green-flag laps,0.09408246609830827,,,,0.08690600977254721,,22506,512,results/final/final_results.csv,
+Ablation + rival features + estimated tyre life used,LightGBM,CV 2023-25,All laps,0.1643658279416524,,,,,,73892,2151,results/tyre_life_cv.csv; results/subset_scores.csv,
+Ablation + rival features + estimated tyre life used,LightGBM,CV 2023-25,Green-flag laps,0.1579451201633281,,,,,,69796,1793,results/tyre_life_cv.csv; results/subset_scores.csv,
+Ablation + rival features + estimated tyre life used,Logistic Regression,CV 2023-25,All laps,0.1368357525387786,,,,,,73892,2151,results/tyre_life_cv.csv; results/subset_scores.csv,
+Ablation + rival features + estimated tyre life used,Logistic Regression,CV 2023-25,Green-flag laps,0.12997703506114822,,,,,,69796,1793,results/tyre_life_cv.csv; results/subset_scores.csv,
+Final tuned LightGBM + rival features,LightGBM,CV 2023-25,All laps,0.20337905794047678,,,,0.3985217865410377,,73892,2151,results/final/final_results.csv; results/subset_scores.csv,
+Final tuned LightGBM + rival features,LightGBM,Test 2026,All laps,0.1766641610734827,0.19806763285024154,0.30673316708229426,0.24070450097847357,0.3985217865410377,,24796,802,results/final/final_results.csv,0.9374092595579933
+Final tuned LightGBM + rival features,LightGBM,CV 2023-25,Green-flag laps,0.19702195886592686,,,,0.3985217865410377,,69796,1793,results/final/final_results.csv; results/subset_scores.csv,
+Final tuned LightGBM + rival features,LightGBM,Test 2026,Green-flag laps,0.14800344985089886,0.167451,0.347656,0.226032,0.3985217865410377,22,22506,512,results/final/final_results.csv; results/shap_final/sensitivity.txt,0.9458366657780147
+Final tuned LightGBM + rival features,LightGBM,Test 2026,Green-flag laps excluding Melbourne and Kuala Lumpur,0.154168,0.170466,0.363636,0.232119,0.3985217865410377,20,20832,473,results/shap_final/sensitivity.txt,0.9453725038402457
