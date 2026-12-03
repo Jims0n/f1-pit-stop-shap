@@ -1,0 +1,11 @@
+rank,logreg_term,logreg_standardized_coefficient,shap_term_2023_25,mean_abs_shap_2023_25,shap_term_2026,mean_abs_shap_2026
+1,Race progress,-0.9986835796063909,Laps in current stint,0.3460019162575401,Laps in current stint,0.3441201206998141
+2,Laps remaining,-0.719720776447089,Previous lap time versus stint best,0.3017384748924049,Previous lap time versus stint best,0.3032451838436551
+3,Cars that pitted on previous lap,0.44207483212957593,Tyre compound,0.24927465769012574,Tyre compound,0.2846835372530247
+4,Laps in current stint,0.4353017786764126,Cars that pitted on previous lap,0.22621076707570206,Laps on current tyres,0.22970405765888302
+5,Pit exit lap,-0.3467942156534878,Laps on current tyres,0.22464186010650142,Cars that pitted on previous lap,0.2205738535882978
+6,Missing previous lap time versus stint best,-0.3356981013115813,Dry tyre compounds used,0.2133585731529675,Dry tyre compounds used,0.21540075720866764
+7,Laps on current tyres,0.31548934773684534,Race progress,0.18568247672360436,Race progress,0.18723154956111818
+8,Second dry compound still required,0.19135943624427817,Laps remaining,0.13517383041794245,Laps remaining,0.12686207855109757
+9,Safety car at lap start,-0.1587491983556798,Second dry compound still required,0.10702832565170957,Second dry compound still required,0.10637190122490346
+10,Teammate pitted on previous lap,0.14203055459215416,Stint number,0.08859010149283988,Gap to car behind,0.09934803012182822
