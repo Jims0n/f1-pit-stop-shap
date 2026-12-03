@@ -48,8 +48,7 @@ The sensitivity test uses the saved model and frozen threshold of 0.398522. The 
 | Owner | Work |
 | --- | --- |
 | @Jims0n | Improvement round and exploration charts |
-| Mate 2 | SHAP and background research |
-| Mouad | Abu Dhabi showcase, project management, and results section |
+| Muad | SHAP, background research, SHAP interpretation, radio messages, Abu Dhabi showcase, project management, and results section |
 
 ## Key dates
 
